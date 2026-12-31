@@ -1,9 +1,10 @@
 import { Navbar } from "@/components/navbar"
 import { Hero } from "@/components/hero"
 import { Evidence } from "@/components/evidence"
+import { HowItWorks } from "@/components/how-it-works"
 import { Features } from "@/components/features"
 import { Benchmark } from "@/components/benchmark"
-import { CodeDemo } from "@/components/code-demo"
+import { Research } from "@/components/research"
 import { Footer } from "@/components/footer"
 
 export default function Page() {
@@ -12,9 +13,10 @@ export default function Page() {
       <Navbar />
       <Hero />
       <Evidence />
+      <HowItWorks />
       <Features />
       <Benchmark />
-      <CodeDemo />
+      <Research />
       <Footer />
     </main>
   )

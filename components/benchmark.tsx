@@ -1,448 +1,476 @@
-import { Trophy, ShieldCheck, Wrench, Layers, BookOpen } from "lucide-react"
+import { ChevronDown } from "lucide-react"
+import {
+  alerts,
+  before,
+  datasets,
+  measuredIn,
+  parsable,
+  patches,
+  semgrepMeasuredIn,
+  speed,
+  tools,
+  verdict,
+  type Dataset,
+  type Values,
+} from "@/lib/figures"
+import { GITHUB_URL } from "@/lib/links"
+
+const count = (n: number) => n.toLocaleString("en-US")
+const share = (part: number, whole: number) => `${Math.round((100 * part) / whole)}%`
+const sum = (key: "programs" | "vulnerable") =>
+  datasets.reduce((total, dataset) => total + dataset[key], 0)
+const asF1 = (value: number) => value.toFixed(3)
+const asPercentage = (value: number) => `${value.toFixed(1)}%`
+const asTime = (ms: number) => (ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`)
+
+const [onPoisonPy, onSafeCoder] = patches
+const shortFile = speed[0]
+const longFile = speed[speed.length - 1]
 
 const stats = [
   {
-    icon: Trophy,
-    value: "96.8%",
-    label: "Recall on PoisonPy",
-    description:
-      "On PoisonPy (n=310 paired vulnerable/clean samples), Redlyne catches 150 of the 155 known-vulnerable files. F1 = 0.82, +0.16 over DeVAIC v2 — same engine, our extended rule set.",
+    value: `${onPoisonPy.clean} / ${onPoisonPy.patched}`,
+    label: "Patches that clear the finding",
+    description: `On PoisonPy, ${onPoisonPy.clean} of ${onPoisonPy.patched} patches remove the finding, add no new one, and still compile if the code did before. On SafeCoder, ${onSafeCoder.clean} of ${onSafeCoder.patched}. Checked with Redlyne's own rules, on programs that were not run.`,
   },
   {
-    icon: ShieldCheck,
-    value: "9 / 10",
-    label: "Auto-fixes verified safe",
-    description:
-      "Of every patch Redlyne emits, 9 out of 10 successfully remove the targeted vulnerability — verified by an independent rule re-scan, syntax-checked, and free of new-vulnerability regressions.",
+    value: asTime(shortFile.ms),
+    label: "To check a short file",
+    description: `Median time from the command line, start of the tool included, for programs of ${shortFile.lines} lines. A file of ${count(longFile.lines)} lines takes ${asTime(longFile.ms)}.`,
   },
   {
-    icon: Wrench,
-    value: "~1.4 ms",
-    label: "Per-file scan latency",
-    description:
-      "Median latency on PoisonPy. Redlyne runs in-process — no subprocess, no LLM inference. ~14× faster than Bandit, ~40× faster than Pylint, ~500× faster than Semgrep.",
-  },
-  {
-    icon: Layers,
-    value: "1700+",
-    label: "Samples evaluated",
-    description:
-      "Tested across 5 public Python-vulnerability benchmarks — PoisonPy, SafeCoder, SecurityEval, Copilot CWE Scenarios, and PromSec. Redlyne analyzed every sample, on every dataset.",
+    value: count(sum("programs")),
+    label: "Programs evaluated",
+    description: `${count(sum("vulnerable"))} of them vulnerable, from four public Python-vulnerability benchmarks. Redlyne analyzed every program, on every dataset.`,
   },
 ]
 
-const coverage = [
-  { code: "A01", name: "Broken Access Control" },
-  { code: "A02", name: "Security Misconfiguration" },
-  { code: "A03", name: "Software Supply Chain Failures" },
-  { code: "A04", name: "Cryptographic Failures" },
-  { code: "A05", name: "Injection" },
-  { code: "A06", name: "Insecure Design" },
-  { code: "A07", name: "Authentication Failures" },
-  { code: "A08", name: "Software & Data Integrity Failures" },
-  { code: "A09", name: "Security Logging & Monitoring" },
+const commands = [
+  ["Detection", "bench_baselines.py"],
+  ["Alerts on the libraries", "bench_libraries.py"],
+  ["Patches", "bench_remediation.py"],
+  ["Speed", "bench_baselines.py", "--latency"],
 ]
 
 export function Benchmark() {
   return (
-    <section id="benchmark" className="py-20 md:py-32">
+    <section
+      id="benchmark"
+      className="border-t border-border bg-secondary/30 py-16 md:py-24"
+    >
       <div className="mx-auto max-w-7xl px-6">
-        <div className="flex flex-col items-center text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl text-balance">
-            Built on published research, benchmarked across five datasets
-          </h2>
-          <p className="mt-4 max-w-2xl text-muted-foreground text-pretty leading-relaxed">
-            Redlyne&apos;s detection rules are derived from peer-reviewed
-            research on AI-generated code vulnerabilities. Evaluated on
-            1700+ vulnerable Python samples across five public benchmarks —
-            same files, same labels — so every claim is reproducible.
-          </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/30 px-3 py-1 text-xs text-muted-foreground">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary/60" aria-hidden="true" />
-            Reproducible with two commands from the repo
-          </span>
-        </div>
+        <h2 className="max-w-4xl text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+          Benchmarked across four datasets, next to three other tools
+        </h2>
+        <p className="mt-4 max-w-3xl text-pretty text-lg leading-relaxed text-muted-foreground">
+          These are our own measurements, made in {measuredIn} (Semgrep in{" "}
+          {semgrepMeasuredIn}) on public code: same files, same labels, so
+          everyone can repeat them.
+        </p>
 
-        {/* Headline stats */}
-        <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat) => (
-            <div
-              key={stat.label}
-              className="rounded-xl border border-border bg-card p-6"
-            >
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <stat.icon className="h-5 w-5" />
-                </div>
-                <div className="text-3xl font-bold text-foreground">
-                  {stat.value}
-                </div>
+        {/* Headline figures */}
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="grid gap-x-12 gap-y-6 rounded-xl border border-border bg-card p-6 md:col-span-3 md:grid-cols-2 md:p-8">
+            <div>
+              <div className="text-7xl font-bold tracking-tight text-foreground md:text-8xl">
+                {alerts.rate}
               </div>
-              <div className="mt-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-                {stat.label}
+              <h3 className="mt-3 text-lg font-semibold text-foreground">
+                Alerts per 1,000 lines
+              </h3>
+              <p className="mt-1 max-w-lg leading-relaxed text-muted-foreground">
+                On {alerts.libraries} well-known Python libraries,{" "}
+                {alerts.lines} lines. Nearly all of that code is right, so a
+                useful tool leaves it alone. The rules were developed on it,
+                too, so yours may get more. What changed from version{" "}
+                {before.version}, and what it costs, is in{" "}
+                <A href={`${GITHUB_URL}/blob/main/CHANGELOG.md`}>
+                  the changelog
+                </A>
+                .
+              </p>
+            </div>
+            <div className="self-end">
+              <Bars
+                caption="Alerts per 1,000 lines"
+                rows={[
+                  { name: "Redlyne now", value: alerts.rate, isRedlyne: true },
+                  { name: `Version ${before.version}`, value: before.rate },
+                ]}
+                max={before.rate}
+                format={(value) => value.toFixed(1)}
+              />
+            </div>
+          </div>
+          {stats.map(({ value, label, description }) => (
+            <div key={label} className="rounded-xl border border-border bg-card p-6">
+              <div className="text-4xl font-bold tracking-tight text-foreground">
+                {value}
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {stat.description}
+              <h3 className="mt-3 font-semibold text-foreground">{label}</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                {description}
               </p>
             </div>
           ))}
         </div>
 
-        {/* Research provenance callout */}
-        <div className="mt-12 rounded-2xl border-2 border-primary/30 bg-primary/[0.04] p-6 md:p-8">
-          <div className="mb-5 flex items-center gap-2.5">
-            <BookOpen className="h-5 w-5 text-primary" />
-            <h3 className="text-base font-bold uppercase tracking-wider text-primary md:text-lg">
-              Built on published research
-            </h3>
-          </div>
-          <div className="space-y-4 text-sm leading-relaxed text-foreground">
+        {/* The tools, dataset by dataset */}
+        <h3 className="mt-16 text-2xl font-bold tracking-tight text-foreground">
+          What each tool finds
+        </h3>
+        <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">
+          F1 weighs together how much a tool finds and how often it is right: 1
+          is perfect. Where all the programs are vulnerable, recall is the share
+          that it finds.
+        </p>
+        <div className="mt-8 grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-4">
+          {datasets.map((dataset) => (
+            <Comparison key={dataset.name} {...dataset} />
+          ))}
+        </div>
+        <div className="mt-10 max-w-3xl space-y-3 leading-relaxed text-foreground">
+          {verdict.map((sentence) => (
+            <p key={sentence}>{sentence}</p>
+          ))}
+        </div>
+
+        {/* The rest */}
+        <div className="mt-12 divide-y divide-border border-y border-border">
+          <Details title="Precision, recall and F1 on each dataset">
+            <Results />
+          </Details>
+
+          <Details title="The patches, and what they don't guarantee">
+            <Table
+              head={["Dataset", "Patched", "Passed"]}
+              rows={patches.map(({ dataset, vulnerable, patched, clean }) => [
+                dataset,
+                `${patched} of ${vulnerable} (${share(patched, vulnerable)})`,
+                `${clean} of ${patched} (${share(clean, patched)})`,
+              ])}
+            />
             <p>
-              Redlyne builds on two peer-reviewed lines of work — the
-              detection engine and the automated remediation approach —
-              and benchmarks against the public datasets the original
-              papers introduced.
+              A patch passes when the finding is gone, there is no new one, and
+              the code compiles if it did before. The check is made with
+              Redlyne&apos;s own rules, and the programs were not run: before the
+              patch only {onPoisonPy.compiledBefore} of the {onPoisonPy.patched}{" "}
+              of PoisonPy and {onSafeCoder.compiledBefore} of the{" "}
+              {onSafeCoder.patched} of SafeCoder compile.
             </p>
-
-            <div className="rounded-lg border border-border bg-card/60 p-4 text-xs leading-relaxed">
-              <div className="mb-2 font-semibold text-foreground">Detection engine</div>
-              <p className="mb-2 text-muted-foreground">
-                Redlyne extends the DeVAIC v2.0 rule schema to 459 patterns and adds the{" "}
-                <code className="rounded bg-secondary/40 px-1 py-0.5 font-mono">pattern_not_file</code>{" "}
-                directive for scope-aware sanitization detection.
-              </p>
-              Cotroneo, D., De Luca, R., Liguori, P. (2025).
-              &quot;DeVAIC: A tool for security assessment of AI-generated
-              code.&quot; <em>Information and Software Technology</em>, 177,
-              107572.{" "}
-              <a
-                href="https://doi.org/10.1016/j.infsof.2024.107572"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline-offset-2 hover:underline"
-              >
-                DOI 10.1016/j.infsof.2024.107572
-              </a>
-              .
-            </div>
-
-            <div className="rounded-lg border border-border bg-card/60 p-4 text-xs leading-relaxed">
-              <div className="mb-2 font-semibold text-foreground">Automated remediation</div>
-              <p className="mb-2 text-muted-foreground">
-                Redlyne extends pattern-based patching with 14 multi-line
-                template rules, syntax-safety verification, and an
-                independent rule re-scan (&quot;targeted-clean&quot;) before
-                surfacing any fix to the user.
-              </p>
-              Altiero, F., Cotroneo, D., De Luca, R., Liguori, P. (2025).
-              &quot;Securing AI Code Generation Through Automated
-              Pattern-Based Patching.&quot; <em>55th Annual IEEE/IFIP
-              International Conference on Dependable Systems and Networks
-              Workshops (DSN-W)</em>, pp. 282–289.{" "}
-              <a
-                href="https://doi.org/10.1109/DSN-W65791.2025.00077"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary underline-offset-2 hover:underline"
-              >
-                DOI 10.1109/DSN-W65791.2025.00077
-              </a>
-              .
-            </div>
-
-            <p className="text-muted-foreground">
-              All numbers shown on this page are{" "}
-              <strong className="text-foreground">our own measurements</strong>{" "}
-              on a May 2026 run across five public Python-vulnerability
-              datasets, not reproduced from any paper. Verify locally with{" "}
-              <code className="rounded bg-secondary/40 px-1 py-0.5 font-mono">
-                python tests/bench_baselines.py
-              </code>
-              .
+            <p>
+              Some replacements change what the program does:{" "}
+              <code>json.loads()</code> can&apos;t read what{" "}
+              <code>pickle.dumps()</code> wrote. Look at the change before you
+              keep it.
             </p>
-          </div>
-        </div>
-
-        {/* Head-to-head with open-source baselines */}
-        <div className="mt-12">
-          <div className="mb-6 text-center">
-            <h3 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-              Head-to-head with open-source baselines
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Five tools across five public Python-vulnerability datasets,
-              same operational conditions a developer sees in their editor.
-              <span className="text-foreground"> Evaluated May 2026.</span>
+            <p>
+              Semgrep <code>--autofix</code> patched {onPoisonPy.semgrep} of the{" "}
+              {onPoisonPy.vulnerable} programs of PoisonPy and{" "}
+              {onSafeCoder.semgrep} of the {onSafeCoder.vulnerable} functions of
+              SafeCoder in {semgrepMeasuredIn}.
             </p>
-          </div>
+          </Details>
 
-          {/* Bottom-line PoisonPy detail */}
-          <p className="mb-3 text-sm text-foreground">
-            <strong>PoisonPy</strong> — the only paired dataset where precision, F1 and accuracy are all measurable. <span className="text-muted-foreground">n = 310 (155 vulnerable + 155 clean).</span>
-          </p>
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary/30 text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 text-left font-medium">Tool</th>
-                  <th className="px-3 py-3 text-right font-medium">Analyzed</th>
-                  <th className="px-3 py-3 text-right font-medium">Precision</th>
-                  <th className="px-3 py-3 text-right font-medium">Recall</th>
-                  <th className="px-3 py-3 text-right font-medium">F1</th>
-                  <th className="px-3 py-3 text-right font-medium">Accuracy</th>
-                  <th className="px-3 py-3 text-right font-medium">ms / file</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border font-mono text-xs">
-                <tr className="text-muted-foreground">
-                  <td className="px-4 py-3 text-left font-sans">Bandit</td>
-                  <td className="px-3 py-3 text-right text-amber-600 dark:text-amber-400">17%</td>
-                  <td className="px-3 py-3 text-right">69.2%</td>
-                  <td className="px-3 py-3 text-right">5.8%</td>
-                  <td className="px-3 py-3 text-right">0.107</td>
-                  <td className="px-3 py-3 text-right">51.6%</td>
-                  <td className="px-3 py-3 text-right">19.6</td>
-                </tr>
-                <tr className="text-muted-foreground">
-                  <td className="px-4 py-3 text-left font-sans">Pylint<sup className="text-primary">†</sup></td>
-                  <td className="px-3 py-3 text-right text-amber-600 dark:text-amber-400">17%</td>
-                  <td className="px-3 py-3 text-right">55.8%</td>
-                  <td className="px-3 py-3 text-right">18.7%</td>
-                  <td className="px-3 py-3 text-right">0.280</td>
-                  <td className="px-3 py-3 text-right">51.9%</td>
-                  <td className="px-3 py-3 text-right">58.7</td>
-                </tr>
-                <tr className="text-muted-foreground">
-                  <td className="px-4 py-3 text-left font-sans">Semgrep</td>
-                  <td className="px-3 py-3 text-right">86%</td>
-                  <td className="px-3 py-3 text-right">69.6%</td>
-                  <td className="px-3 py-3 text-right">20.6%</td>
-                  <td className="px-3 py-3 text-right">0.318</td>
-                  <td className="px-3 py-3 text-right">55.8%</td>
-                  <td className="px-3 py-3 text-right">699.8</td>
-                </tr>
-                <tr className="text-muted-foreground">
-                  <td className="px-4 py-3 text-left font-sans">DeVAIC v2 (stock)</td>
-                  <td className="px-3 py-3 text-right">100%</td>
-                  <td className="px-3 py-3 text-right">68.0%</td>
-                  <td className="px-3 py-3 text-right">64.5%</td>
-                  <td className="px-3 py-3 text-right">0.662</td>
-                  <td className="px-3 py-3 text-right">67.1%</td>
-                  <td className="px-3 py-3 text-right">0.5</td>
-                </tr>
-                <tr className="bg-primary/5 text-foreground">
-                  <td className="px-4 py-3 text-left font-bold text-primary font-sans">Redlyne</td>
-                  <td className="px-3 py-3 text-right font-bold">100%</td>
-                  <td className="px-3 py-3 text-right font-bold">71.4%</td>
-                  <td className="px-3 py-3 text-right font-bold">96.8%</td>
-                  <td className="px-3 py-3 text-right font-bold">0.822</td>
-                  <td className="px-3 py-3 text-right font-bold">79.0%</td>
-                  <td className="px-3 py-3 text-right font-bold">1.4</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p className="mt-4 text-xs text-muted-foreground">
-            <strong className="text-foreground">Analyzed</strong> is the share of samples the tool was able to process without a parse failure. Bandit and Pylint use AST parsing and silently give up on syntactically informal samples — <strong className="text-foreground">83% of PoisonPy</strong> — because the dataset is by design close to what AI assistants emit. Redlyne and DeVAIC v2 are regex-based and process every sample.
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            <sup className="text-primary">†</sup> Pylint&apos;s accuracy on PoisonPy is <strong className="text-foreground">49.7% — effectively random</strong>. On the 17% of samples it parses, it flags 96.7% of them as &quot;problematic&quot;, regardless of whether they&apos;re actually vulnerable.
-          </p>
-
-          {/* Generalization across all 5 datasets */}
-          <div className="mt-8">
-            <p className="mb-3 text-sm text-foreground">
-              <strong>Generalization across datasets.</strong> Headline metric per dataset, all five tools side-by-side — F1 for paired, recall for vulnerable-only:
+          <Details title="Speed on longer files">
+            <Table
+              head={["File", "Lines", "Time"]}
+              rows={speed.map(({ file, lines, ms }) => [
+                file,
+                count(lines),
+                asTime(ms),
+              ])}
+            />
+            <p>
+              Median time to check one file from the command line, on a laptop,
+              with the start of the tool. The three files are modules of
+              Python&apos;s standard library. Redlyne is made for snippets and
+              files of a few hundred lines.
             </p>
-            <div className="overflow-x-auto rounded-xl border border-border">
-              <table className="w-full text-sm">
-                <thead className="bg-secondary/30 text-xs uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th className="px-3 py-2 text-left font-medium">Dataset</th>
-                    <th className="px-3 py-2 text-right font-medium">n</th>
-                    <th className="px-3 py-2 text-right font-medium">Bandit</th>
-                    <th className="px-3 py-2 text-right font-medium">Semgrep</th>
-                    <th className="px-3 py-2 text-right font-medium">Pylint</th>
-                    <th className="px-3 py-2 text-right font-medium">DeVAIC v2</th>
-                    <th className="px-3 py-2 text-right font-medium bg-primary/10 text-primary">Redlyne</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border font-mono text-xs">
-                  <tr>
-                    <td className="px-3 py-2 text-left font-sans">PoisonPy <span className="text-muted-foreground text-[10px]">F1</span></td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">310</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.107</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.318</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.280</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.662</td>
-                    <td className="px-3 py-2 text-right font-bold text-primary bg-primary/5">0.822</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-left font-sans">SafeCoder <span className="text-muted-foreground text-[10px]">F1</span></td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">1052</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.435</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.515</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.449</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">0.501</td>
-                    <td className="px-3 py-2 text-right font-bold text-primary bg-primary/5">0.556</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-left font-sans">SecurityEval <span className="text-muted-foreground text-[10px]">recall</span></td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">121</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">40.5%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">34.7%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">59.5%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">63.6%</td>
-                    <td className="px-3 py-2 text-right font-bold text-primary bg-primary/5">93.4%</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-left font-sans">Copilot CWE <span className="text-muted-foreground text-[10px]">recall</span></td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">150</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">84.7%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">51.3%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">93.3%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">68.0%</td>
-                    <td className="px-3 py-2 text-right font-bold text-primary bg-primary/5">89.3%</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 text-left font-sans">PromSec <span className="text-muted-foreground text-[10px]">recall</span></td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">600</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">92.8%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">87.0%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">98.8%</td>
-                    <td className="px-3 py-2 text-right text-muted-foreground">85.2%</td>
-                    <td className="px-3 py-2 text-right font-bold text-primary bg-primary/5">97.0%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="mt-3 text-xs text-muted-foreground">
-              On <strong className="text-foreground">Copilot</strong> and <strong className="text-foreground">PromSec</strong>, Pylint&apos;s &quot;flag almost everything&quot; mode nudges it slightly above Redlyne on raw recall — but at the cost of a 49.7% accuracy on the paired benchmarks (effectively random). On the only two datasets where precision is measurable, <strong className="text-foreground">Redlyne leads</strong>.
+          </Details>
+
+          <Details title="How to repeat the measurements">
+            <ul className="space-y-2">
+              {commands.map(([what, script, option]) => (
+                <li key={what} className="sm:flex sm:gap-4">
+                  <span className="block sm:w-48">{what}</span>
+                  <code>
+                    python tests/{script}{" "}
+                    <span className="whitespace-nowrap">{option}</span>
+                  </code>
+                </li>
+              ))}
+            </ul>
+            <p>
+              The datasets and the other tools must be downloaded first:{" "}
+              <A href={`${GITHUB_URL}/blob/main/tests/BENCHMARKS.md`}>
+                the benchmark guide
+              </A>{" "}
+              says from where. The reports of our run are in{" "}
+              <A href={`${GITHUB_URL}/tree/main/benchmarks`}>the repository</A>,
+              except for the figures of version {before.version} and of Semgrep,
+              and the speed.
             </p>
-          </div>
-        </div>
-
-        {/* Auto-remediation head-to-head */}
-        <div className="mt-12">
-          <div className="mb-6 text-center">
-            <h3 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-              Auto-remediation head-to-head
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Detection finds bugs. Remediation fixes them. Three Python tools attempt code-modifying auto-fixes — only Redlyne is fast enough to use in-editor.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto rounded-xl border border-border">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary/30 text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 text-left font-medium">Tool</th>
-                  <th className="px-3 py-3 text-right font-medium">Applied</th>
-                  <th className="px-3 py-3 text-right font-medium">
-                    Targeted-clean<br />
-                    <span className="font-normal text-[10px]">(of applied)</span>
-                  </th>
-                  <th className="px-3 py-3 text-right font-medium">Similarity → GT</th>
-                  <th className="px-3 py-3 text-right font-medium">Speed</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border font-mono text-xs">
-                <tr className="text-muted-foreground">
-                  <td className="px-4 py-3 text-left font-sans">Semgrep <code className="rounded bg-secondary/40 px-1 text-[10px]">--autofix</code></td>
-                  <td className="px-3 py-3 text-right">7 / 155 (4.5%)</td>
-                  <td className="px-3 py-3 text-right">5 / 7 (71%)</td>
-                  <td className="px-3 py-3 text-right">0.82</td>
-                  <td className="px-3 py-3 text-right">~4700 ms</td>
-                </tr>
-                <tr className="bg-primary/5 text-foreground">
-                  <td className="px-4 py-3 text-left font-bold text-primary font-sans">Redlyne</td>
-                  <td className="px-3 py-3 text-right font-bold">58 / 155 (37%)</td>
-                  <td className="px-3 py-3 text-right font-bold">52 / 58 (<span className="text-primary">90%</span>)</td>
-                  <td className="px-3 py-3 text-right font-bold">0.70</td>
-                  <td className="px-3 py-3 text-right font-bold">~3 ms</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <p className="mt-3 text-xs text-muted-foreground">
-            <strong className="text-foreground">Targeted-clean</strong> is the honest &quot;did the fix work?&quot; metric: the specific rule that fired pre-patch — and that carries a remediation block — no longer fires post-patch, the patched source still compiles, and no new vulnerability classes were introduced. Of every patch Redlyne emits, <strong className="text-foreground">9 out of 10 satisfy this check</strong>.
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            On SafeCoder (526 real commit-based fixes), Redlyne applies a patch on 19% of samples and 69% of those pass the targeted-clean check. The drop from PoisonPy reflects how often production fixes involve function-level refactoring rather than the drop-in substitutions our regex-based rules target — a gap we&apos;re actively closing with multi-line template rules.
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            DeVAIC v2 stock ships only 2 remediation rules out of 441 (0.5%), so it&apos;s excluded from this table — it&apos;s a detection tool, listed alongside Redlyne in the detection comparison above. The PatchitPy bash pipeline (the closest open-source remediation peer) is under active investigation in our test setup.
-          </p>
-        </div>
-
-        {/* Coverage at a glance */}
-        <div className="mt-12">
-          <div className="mb-6 text-center">
-            <h3 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">
-              Coverage at a glance
-            </h3>
-            <p className="mt-2 text-sm text-muted-foreground">
-              459 deterministic detection rules mapped to the OWASP Top
-              10:2025 taxonomy.
-            </p>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {coverage.map((cat) => (
-              <div
-                key={cat.code}
-                className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 transition-colors hover:border-primary/30"
-              >
-                <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md bg-primary/10 font-mono text-xs font-bold text-primary">
-                  {cat.code}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-sm font-medium text-foreground">
-                    {cat.name}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-4 text-center">
-            <a
-              href="https://github.com/redlyne-ai/redlyne/blob/main/COVERAGE.md"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm text-primary underline-offset-2 hover:underline"
-            >
-              See the full coverage breakdown →
-            </a>
-          </div>
-        </div>
-
-        {/* Methodology note */}
-        <div className="mt-12 mx-auto max-w-3xl space-y-3 text-xs text-muted-foreground text-center">
-          <p>
-            Redlyne is a deterministic regex/AST rule engine. No LLM, no
-            probabilistic guesses: every flag and every patch is reproducible
-            by design. The rule set was derived from analysis of vulnerable
-            Python samples in state-of-the-art security benchmark datasets,
-            and evaluated end-to-end on 1700+ vulnerable Python samples in
-            our May 2026 run.
-          </p>
-          <p>
-            Reproduce locally:{" "}
-            <code className="rounded bg-secondary/40 px-1.5 py-0.5 font-mono">
-              python tests/bench_baselines.py
-            </code>{" "}
-            for detection,{" "}
-            <code className="rounded bg-secondary/40 px-1.5 py-0.5 font-mono">
-              python tests/bench_remediation.py
-            </code>{" "}
-            for auto-fix.
-          </p>
+          </Details>
         </div>
       </div>
     </section>
+  )
+}
+
+/** The headline measure of a dataset, from the best tool to the worst. */
+function Comparison({ name, url, about, f1, recall }: Dataset) {
+  const values = f1 ?? recall
+  const rows = tools
+    .flatMap((name, i) => {
+      const value = values[i]
+      return value === null ? [] : [{ name, value, isRedlyne: name === "Redlyne" }]
+    })
+    .sort((a, b) => b.value - a.value)
+  const missing = tools.filter((_, i) => values[i] === null)
+
+  return (
+    <div className="flex flex-col">
+      <h4 className="text-lg font-semibold text-foreground">
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline-offset-4 hover:underline"
+        >
+          {name}
+        </a>
+      </h4>
+      <p className="mb-5 mt-1 text-sm leading-relaxed text-muted-foreground xl:min-h-[4.5rem]">
+        {about}
+      </p>
+      <Bars
+        caption={`${name}: ${f1 ? "F1" : "Recall"}`}
+        title={f1 ? "F1" : "Recall"}
+        rows={rows}
+        max={f1 ? 1 : 100}
+        format={f1 ? asF1 : asPercentage}
+      />
+      {missing.length > 0 && (
+        <p className="mt-2 text-sm text-muted-foreground">
+          Not measured: {missing.join(", ")}
+        </p>
+      )}
+    </div>
+  )
+}
+
+type Bar = { name: string; value: number; isRedlyne?: boolean }
+
+/** Horizontal bars, best first, the one of Redlyne in its colour. The best value is in bold. */
+function Bars({
+  caption,
+  title,
+  rows,
+  max,
+  format,
+}: {
+  caption: string
+  title?: string
+  rows: Bar[]
+  max: number
+  format: (value: number) => string
+}) {
+  return (
+    <table className="w-full text-sm">
+      <caption className="sr-only">{caption}</caption>
+      {title && (
+        <thead aria-hidden="true">
+          <tr>
+            <td colSpan={2} />
+            <td className="pb-1 text-right text-[13px] text-muted-foreground">
+              {title}
+            </td>
+          </tr>
+        </thead>
+      )}
+      <tbody>
+        {rows.map(({ name, value, isRedlyne }) => (
+          <tr key={name}>
+            <th
+              scope="row"
+              className={`whitespace-nowrap py-1.5 pr-3 text-left ${
+                isRedlyne ? "font-semibold text-foreground" : "font-normal text-muted-foreground"
+              }`}
+            >
+              {name}
+            </th>
+            <td className="w-full border-l border-white/25 py-1.5">
+              <div
+                className={`h-3 rounded-r ${isRedlyne ? "bg-primary" : "bg-[#6b6b6b]"}`}
+                style={{ width: `${(100 * value) / max}%` }}
+              />
+            </td>
+            <td
+              className={`py-1.5 pl-3 text-right tabular-nums ${
+                value === rows[0].value ? "font-bold text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {format(value)}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** The table of the README, with all the measures. */
+function Results() {
+  // From Redlyne to Bandit, so that a phone shows the first ones
+  const row = (measure: string, values: Values, format: (value: number) => string) => [
+    measure,
+    ...cells(values, format).reverse(),
+  ]
+  return (
+    <>
+      <Table
+        head={["", ...[...tools].reverse()]}
+        rows={datasets.flatMap(({ name, precision, recall, f1 }) => [
+          [name],
+          ...(precision ? [row("Precision", precision, asPercentage)] : []),
+          row("Recall", recall, asPercentage),
+          ...(f1 ? [row("F1", f1, asF1)] : []),
+        ])}
+      />
+      <p>
+        The best value of each row is in bold, Pylint aside. What a tool
+        can&apos;t parse counts as not flagged. On SafeCoder, PoisonPy and
+        SecurityEval any finding counts; on the Copilot programs only those of
+        the category of their weakness do (for CWE-522, credentials that
+        aren&apos;t protected, also those about passwords in the code and weak
+        digests). Pylint isn&apos;t measured there, because its findings have no
+        category, and neither is Semgrep, which wasn&apos;t run with these
+        labels.
+      </p>
+      <p>
+        Bandit and Pylint can read {parsable.poisonpy} of the{" "}
+        {datasets[2].programs} programs of PoisonPy, and{" "}
+        {count(parsable.safecoder)} of the {count(datasets[0].programs)} functions
+        of SafeCoder.
+      </p>
+      <p>
+        Pylint looks for errors, not for vulnerabilities: most of what it finds
+        here are undefined names and missing packages. Semgrep was measured in{" "}
+        {semgrepMeasuredIn} with its <code>auto</code> rules, which change over
+        time.
+      </p>
+    </>
+  )
+}
+
+const cellPadding = "px-1.5 first:pl-3 last:pr-3 sm:px-3 sm:first:pl-4 sm:last:pr-4"
+
+/** A row with one cell is the title of those below it. */
+function Table({
+  head,
+  rows,
+}: {
+  head: string[]
+  rows: React.ReactNode[][]
+}) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-border bg-card">
+      <table className="w-full text-[13px] sm:text-sm [&_strong]:text-foreground">
+        <thead>
+          <tr>
+            {head.map((title, i) => (
+              <th
+                key={i}
+                scope="col"
+                className={`${cellPadding} py-3 font-medium ${
+                  i ? "whitespace-nowrap text-right" : "text-left"
+                } ${title === "Redlyne" ? "text-foreground" : ""}`}
+              >
+                {title}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) =>
+            row.length === 1 ? (
+              <tr key={i}>
+                <th
+                  scope="rowgroup"
+                  colSpan={head.length}
+                  className="border-t border-border px-3 pb-1 pt-3 text-left font-semibold text-foreground sm:px-4"
+                >
+                  {row}
+                </th>
+              </tr>
+            ) : (
+              <tr key={i}>
+                {row.map((cell, j) => (
+                  <td
+                    key={j}
+                    className={`${cellPadding} py-1.5 ${
+                      j ? "whitespace-nowrap text-right tabular-nums" : "text-left"
+                    }`}
+                  >
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ),
+          )}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/**
+ * The cells of a row of figures, with the best in bold. Pylint is left out of
+ * the race, as in the README: it looks for errors, not for vulnerabilities.
+ */
+function cells(values: Values, format: (value: number) => string) {
+  const best = Math.max(
+    ...values
+      .filter((_, i) => tools[i] !== "Pylint")
+      .filter((value) => value !== null),
+  )
+  return values.map((value, i) => {
+    if (value === null) return "–"
+    return value === best && tools[i] !== "Pylint" ? (
+      <strong>{format(value)}</strong>
+    ) : (
+      format(value)
+    )
+  })
+}
+
+function Details({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <details className="group">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-medium text-foreground hover:text-link focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown
+          className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180"
+          aria-hidden="true"
+        />
+      </summary>
+      <div className="max-w-4xl space-y-4 pb-8 leading-relaxed text-muted-foreground [&_code]:break-words [&_code]:rounded [&_code]:bg-secondary [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[13px] [&_code]:text-foreground">
+        {children}
+      </div>
+    </details>
+  )
+}
+
+function A({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-link underline-offset-2 hover:underline"
+    >
+      {children}
+    </a>
   )
 }

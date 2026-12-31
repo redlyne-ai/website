@@ -1,104 +1,79 @@
-import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { EditorDemo } from "@/components/editor-demo"
+import { GITHUB_URL, MARKETPLACE_URL } from "@/lib/links"
 import { ArrowRight, Github } from "lucide-react"
 
-const MARKETPLACE_URL =
-  "https://marketplace.visualstudio.com/items?itemName=redlyne.redlyne-ai"
-const GITHUB_URL = "https://github.com/redlyne-ai/redlyne"
+const tags = [
+  "Deterministic engine",
+  "Research-based rules",
+  "Local execution",
+  "Free, also at work",
+]
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-32 pb-20 md:pt-44 md:pb-32">
-      {/* Background glow */}
-      <div
-        className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[600px] w-[800px] rounded-full bg-primary/5 blur-3xl animate-pulse-glow"
-        aria-hidden="true"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-6">
-        <div className="flex flex-col items-center text-center">
-          {/* Brand mark */}
-          <div className="mb-10 flex items-center gap-4">
-            <Image
-              src="/redlyne-icon.png"
-              alt="Redlyne"
-              width={72}
-              height={72}
-              className="rounded-xl"
-              priority
-            />
-            <span className="text-5xl font-bold tracking-tight text-foreground md:text-6xl">
-              Red<span className="text-primary">lyne</span>
-            </span>
-          </div>
-
-          {/* Heading */}
-          <h1 className="max-w-4xl text-balance text-4xl font-bold tracking-tight text-foreground md:text-6xl lg:text-7xl">
+    <section className="bg-[radial-gradient(60rem_40rem_at_75%_40%,hsl(var(--primary)/0.14),transparent)] pb-16 pt-28 md:pb-24 md:pt-36">
+      <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-14">
+        <div>
+          <h1 className="text-[2rem] font-bold leading-[1.15] tracking-tight text-foreground sm:text-5xl lg:text-[2.6rem] xl:text-[3.35rem]">
             Security for{" "}
-            <span className="text-primary">AI-generated code</span>
+            <span className="redline inline-block whitespace-nowrap">
+              AI-generated code
+            </span>
           </h1>
 
           {/* Tagline */}
-          <p className="mt-6 text-balance text-xl font-semibold tracking-tight text-foreground md:text-2xl">
-            Built <span className="text-primary">for</span> AI.{" "}
-            Built <span className="text-primary">without</span> AI.
+          <p className="mt-8 text-xl font-semibold tracking-tight text-foreground md:text-2xl">
+            Built <span className="text-link">for</span> AI.{" "}
+            Runs <span className="text-link">without</span> AI.
           </p>
 
           {/* Subheading */}
-          <p className="mt-4 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
+          <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
             Redlyne is a VS Code extension that detects vulnerabilities in
             AI-generated Python code and proposes one-click patches.
-            Powered by a deterministic rule engine curated by security
-            researchers — no LLM, no hallucinations, every flag is
+            Powered by a deterministic rule engine built on published
+            security research — no LLM, no hallucinations, every flag is
             reproducible.
           </p>
 
           {/* CTA */}
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
-            <Button
-              size="lg"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
-              asChild
-            >
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Button size="lg" asChild>
               <Link
                 href={MARKETPLACE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Install for VS Code
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight />
               </Link>
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="border-border text-foreground hover:bg-secondary gap-2 bg-transparent"
+              className="border-white/20 bg-transparent hover:bg-secondary"
               asChild
             >
               <Link href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                <Github className="h-4 w-4" />
+                <Github />
                 View on GitHub
               </Link>
             </Button>
           </div>
 
           {/* Tags */}
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-3 text-xs text-muted-foreground">
-            <span className="rounded-full border border-border px-3 py-1">
-              Deterministic engine
-            </span>
-            <span className="rounded-full border border-border px-3 py-1">
-              Expert-curated rules
-            </span>
-            <span className="rounded-full border border-border px-3 py-1">
-              Local execution
-            </span>
-            <span className="rounded-full border border-border px-3 py-1">
-              Apache 2.0
-            </span>
-          </div>
+          <ul className="mt-8 flex flex-wrap gap-2 text-[13px] text-muted-foreground">
+            {tags.map((tag) => (
+              <li key={tag} className="rounded-full border border-border px-3 py-1">
+                {tag}
+              </li>
+            ))}
+          </ul>
         </div>
+
+        <EditorDemo />
       </div>
     </section>
   )
