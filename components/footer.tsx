@@ -1,78 +1,78 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
+import { GITHUB_URL, MARKETPLACE_URL, sections } from "@/lib/links"
 import { ArrowRight, Github } from "lucide-react"
 
-const MARKETPLACE_URL =
-  "https://marketplace.visualstudio.com/items?itemName=redlyne.redlyne-ai"
-const GITHUB_URL = "https://github.com/redlyne-ai/redlyne"
+const links = [
+  ...sections,
+  { href: MARKETPLACE_URL, name: "VS Code Marketplace" },
+  { href: GITHUB_URL, name: "GitHub" },
+  { href: "mailto:info@redlyne.io", name: "Contact" },
+]
 
 export function Footer() {
   return (
     <>
       {/* CTA Section */}
-      <section className="py-20 md:py-32">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="rounded-2xl border border-primary/20 bg-primary/[0.03] px-8 py-16 text-center md:px-16">
-            <h2 className="text-3xl font-bold tracking-tight text-foreground md:text-4xl text-balance">
+      <section className="bg-primary py-16 text-primary-foreground md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-8 px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+          <div>
+            <h2 className="text-4xl font-bold tracking-tight md:text-6xl">
               Get Redlyne
             </h2>
-            <p className="mx-auto mt-4 max-w-xl text-muted-foreground text-pretty leading-relaxed">
-              Free, open source, runs locally. Install in 30 seconds and start
+            <p className="mt-4 max-w-xl text-pretty text-lg leading-relaxed">
+              Free, also at work. Runs locally. Install in 30 seconds and start
               scanning your AI-generated code.
             </p>
-            <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-              <Button
-                size="lg"
-                className="bg-primary text-primary-foreground hover:bg-primary/90 gap-2"
-                asChild
-              >
-                <Link
-                  href={MARKETPLACE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Install for VS Code
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-border text-foreground hover:bg-secondary gap-2 bg-transparent"
-                asChild
-              >
-                <Link
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Github className="h-4 w-4" />
-                  View on GitHub
-                </Link>
-              </Button>
-            </div>
-            <p className="mt-6 text-sm text-muted-foreground">
+            <p className="mt-6">
               Questions, partnerships, or commercial licensing?{" "}
-              <Link
+              <a
                 href="mailto:info@redlyne.io"
-                className="text-primary underline-offset-2 hover:underline"
+                className="whitespace-nowrap font-semibold underline underline-offset-4"
               >
                 info@redlyne.io
-              </Link>
+              </a>
             </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button
+              size="lg"
+              className="bg-black text-white hover:bg-black/80"
+              asChild
+            >
+              <Link
+                href={MARKETPLACE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Install for VS Code
+                <ArrowRight />
+              </Link>
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="border-white/70 bg-transparent text-white hover:bg-white hover:text-black"
+              asChild
+            >
+              <Link href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                <Github />
+                View on GitHub
+              </Link>
+            </Button>
           </div>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border py-12">
+      <footer className="py-12">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-col items-center gap-6 md:flex-row md:justify-between">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-2">
               <Image
                 src="/redlyne-icon.png"
-                alt="Redlyne"
+                alt=""
                 width={28}
                 height={28}
                 className="rounded-md"
@@ -82,64 +82,39 @@ export function Footer() {
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground">
-              <Link href="#features" className="transition-colors hover:text-foreground">
-                Features
-              </Link>
-              <Link href="#benchmark" className="transition-colors hover:text-foreground">
-                Benchmark
-              </Link>
-              <Link href="#how-it-works" className="transition-colors hover:text-foreground">
-                How it works
-              </Link>
-              <Link
-                href={MARKETPLACE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-foreground"
-              >
-                VS Code Marketplace
-              </Link>
-              <Link
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="transition-colors hover:text-foreground"
-              >
-                GitHub
-              </Link>
-              <Link
-                href="mailto:info@redlyne.io"
-                className="transition-colors hover:text-foreground"
-              >
-                Contact
-              </Link>
+            <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted-foreground">
+              {links.map(({ href, name }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  {...(href.startsWith("https:") && {
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                  })}
+                  className="transition-colors hover:text-foreground"
+                >
+                  {name}
+                </Link>
+              ))}
             </div>
           </div>
 
-          <div className="mt-8 flex flex-col items-center gap-2 text-xs text-muted-foreground md:flex-row md:justify-between">
+          <div className="mt-8 flex flex-col gap-2 text-[13px] text-muted-foreground md:flex-row md:justify-between">
             <p>
-              Code under{" "}
-              <Link
-                href="https://www.apache.org/licenses/LICENSE-2.0"
+              Under the{" "}
+              <a
+                href={`${GITHUB_URL}/blob/main/LICENSE.md`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline-offset-2 hover:text-foreground hover:underline"
+                className="underline underline-offset-2 hover:text-foreground"
               >
-                Apache 2.0
-              </Link>
-              . Detection rules under{" "}
-              <Link
-                href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-offset-2 hover:text-foreground hover:underline"
-              >
-                CC BY-NC-SA 4.0
-              </Link>
-              .
+                Functional Source License
+              </a>
+              : free to use, except in a commercial product or service that
+              competes with Redlyne. Two years after its release, each version
+              is also under Apache 2.0.
             </p>
-            <p>© {new Date().getFullYear()} Redlyne</p>
+            <p className="shrink-0">© {new Date().getFullYear()} Redlyne</p>
           </div>
         </div>
       </footer>

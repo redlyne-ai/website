@@ -6,6 +6,52 @@
   .text-balance {
     text-wrap: balance;
   }
+
+  /* A wavy line under a word (.redline) or under a line of code (.squiggle),
+     like the one of an editor under a problem. */
+  .redline,
+  .squiggle {
+    position: relative;
+  }
+  .redline::after,
+  .squiggle::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    background: hsl(var(--primary));
+    -webkit-mask: var(--wave) 0 0 / var(--wave-size) repeat-x;
+    mask: var(--wave) 0 0 / var(--wave-size) repeat-x;
+  }
+  .redline::after {
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10' viewBox='0 0 24 10'%3E%3Cpath d='M-6 5Q0 -2 6 5T18 5T30 5' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E");
+    --wave-size: 24px 10px;
+    bottom: -0.3em;
+    height: 10px;
+  }
+  .squiggle::after {
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4' viewBox='0 0 6 4'%3E%3Cpath d='M-1.5 2Q0 .5 1.5 2T4.5 2T7.5 2' fill='none' stroke='%23000' stroke-width='1.1'/%3E%3C/svg%3E");
+    --wave-size: 6px 4px;
+    background: #cca700; /* the colour that VS Code gives to a warning */
+    bottom: 0;
+    height: 4px;
+    animation: draw 0.9s 0.5s ease-out both;
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .squiggle::after {
+    animation: none;
+  }
 }
 
 @layer base {
@@ -18,10 +64,11 @@
     --popover-foreground: 0 0% 95%;
     --primary: 0 72% 51%;
     --primary-foreground: 0 0% 100%;
+    --link: 0 85% 66%;
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 90%;
     --muted: 0 0% 12%;
-    --muted-foreground: 0 0% 55%;
+    --muted-foreground: 0 0% 65%;
     --accent: 0 72% 51%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.2% 60.2%;
@@ -53,30 +100,13 @@
   body {
     @apply bg-background text-foreground;
   }
-}
-
-@keyframes pulse-glow {
-  0%, 100% {
-    opacity: 0.4;
+  html {
+    color-scheme: dark;
+    scroll-padding-top: 4rem; /* the bar at the top */
   }
-  50% {
-    opacity: 0.8;
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
-}
-
-@keyframes scan-line {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(100%);
-  }
-}
-
-.animate-scan-line {
-  animation: scan-line 2s ease-in-out infinite;
 }
