@@ -40,6 +40,9 @@ export const alerts = { rate: 0.45, libraries: 41, lines: "3.1 million" }
 /** The same alerts with the version before. */
 export const before = { version: "0.1.2", rate: 5.7 }
 
+/** Alerts that are still there when the program around them is cut: percentages. */
+export const pieces = { programs: "2,157", noImports: 100, onlyFunction: 98.5 }
+
 /** The order of the values below. */
 export const tools = ["Bandit", "Semgrep", "Pylint", "Redlyne"] as const
 

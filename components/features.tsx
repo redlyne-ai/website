@@ -1,4 +1,4 @@
-import { alerts, owaspCategories, rules, weaknesses } from "@/lib/figures"
+import { alerts, owaspCategories, pieces, rules, weaknesses } from "@/lib/figures"
 import { GITHUB_URL } from "@/lib/links"
 
 const features = [
@@ -13,8 +13,7 @@ const features = [
   },
   {
     title: "Reads incomplete code",
-    description:
-      "Assistants give you pieces of programs. Redlyne also checks a snippet that Python can't parse, because it is cut in the middle or was copied with something else around it.",
+    description: `Assistants give you pieces of programs. Redlyne also checks a snippet that Python can't parse, because it is cut in the middle or was copied with something else around it. We cut ${pieces.programs} programs: ${pieces.noImports}% of the alerts are still there without the imports, and ${pieces.onlyFunction}% with only the function.`,
   },
   {
     title: "Quiet on correct code",

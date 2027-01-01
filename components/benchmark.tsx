@@ -98,7 +98,7 @@ export function Benchmark() {
                   { name: `Version ${before.version}`, value: before.rate },
                 ]}
                 max={before.rate}
-                format={(value) => value.toFixed(1)}
+                format={(value) => String(value)}
               />
             </div>
           </div>
