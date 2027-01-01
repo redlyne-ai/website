@@ -2,8 +2,8 @@ import { CopyCommand } from "@/components/copy-command"
 
 const steps = [
   {
-    title: "Select the code",
-    text: "Open a Python file, select the lines to check, right-click and choose Redlyne: Run Analysis.",
+    title: "Open or save a Python file",
+    text: "Redlyne checks by itself the lines that are new since your last commit, also those that a coding agent has written. To check any other code, select it, right-click and choose Redlyne: Run Analysis.",
   },
   {
     title: "Read what is wrong",
@@ -11,7 +11,7 @@ const steps = [
   },
   {
     title: "Accept the patch",
-    text: "Where Redlyne has a replacement, it asks before it changes your file. Look at the change, and undo it if it isn't what you want.",
+    text: "Select the lines and run the analysis. Where Redlyne has a replacement, it asks before it changes your file. Look at the change, and undo it if it isn't what you want.",
   },
 ]
 
@@ -47,19 +47,36 @@ export function HowItWorks() {
 
         <div className="self-end rounded-xl border border-border bg-card p-6">
           <h3 className="text-lg font-semibold text-foreground">
-            From the command line
+            For VS Code
           </h3>
           <CopyCommand command="code --install-extension redlyne.redlyne-ai" />
+          <h3 className="mt-6 text-lg font-semibold text-foreground">
+            For the terminal
+          </h3>
+          <CopyCommand command="pip install redlyne" />
+          <p className="mt-3 leading-relaxed text-muted-foreground">
+            Then <Code>redlyne app.py</Code> checks a file, and{" "}
+            <Code>redlyne --changed</Code> only what is new since your last
+            commit.
+          </p>
           <h3 className="mt-6 text-lg font-semibold text-foreground">
             What it needs
           </h3>
           <ul className="mt-2 space-y-1 leading-relaxed text-muted-foreground">
-            <li>VS Code 1.89 or newer</li>
             <li>Python 3.10 or newer, on your PATH</li>
+            <li>VS Code 1.89 or newer, for the extension</li>
             <li>Windows, macOS or Linux</li>
           </ul>
         </div>
       </div>
     </section>
+  )
+}
+
+function Code({ children }: { children: string }) {
+  return (
+    <code className="whitespace-nowrap font-mono text-[13px] text-foreground">
+      {children}
+    </code>
   )
 }

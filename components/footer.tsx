@@ -1,12 +1,13 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { GITHUB_URL, MARKETPLACE_URL, sections } from "@/lib/links"
+import { GITHUB_URL, MARKETPLACE_URL, PYPI_URL, sections } from "@/lib/links"
 import { ArrowRight, Github } from "lucide-react"
 
 const links = [
   ...sections,
   { href: MARKETPLACE_URL, name: "VS Code Marketplace" },
+  { href: PYPI_URL, name: "PyPI" },
   { href: GITHUB_URL, name: "GitHub" },
   { href: "mailto:info@redlyne.io", name: "Contact" },
 ]

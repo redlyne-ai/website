@@ -30,7 +30,6 @@ def hello():
 const line = 8
 
 const problems = [
-  { text: "Injection: Value from a request used without a check" },
   {
     text: "Injection: Unescaped variable in f-string passed to make_response (XSS)",
     advice: "put the value through escape(), so that the browser shows it as text (inside a tag or a script, check it, too)",

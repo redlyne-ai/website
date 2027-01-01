@@ -21,9 +21,19 @@ const features = [
     description: `Values that were checked, escaped, quoted, or given to a query as its parameters aren't reported. On ${alerts.libraries} well-known Python libraries it gives ${alerts.rate} alerts for 1,000 lines.`,
   },
   {
+    title: "Only what is new",
+    description:
+      "When you open or save a file, only the lines that have changed since the last commit are marked. What was there before doesn't get in your way, unless the change makes it unsafe. You can turn it off.",
+  },
+  {
     title: "One-click remediation",
     description:
       "Right-click any Python selection in your editor. Redlyne flags the vulnerabilities and, where it can, proposes a patched version you can apply with a single confirmation.",
+  },
+  {
+    title: "Also in the terminal",
+    description:
+      "The same rules, as a command: for a piece of code that you paste, a file, or what has changed in Git. It can stop a commit that adds a problem, and it gives its results as JSON to scripts and coding agents.",
   },
   {
     title: "Privacy by design",
