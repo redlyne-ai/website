@@ -35,6 +35,11 @@ const features = [
       "The same rules, as a command: for a piece of code that you paste, a file, or what has changed in Git. It can stop a commit that adds a problem, and it gives its results as JSON to scripts and coding agents.",
   },
   {
+    title: "For your AI assistant, too",
+    description:
+      "Through the Model Context Protocol (MCP), a coding assistant can check what it has just written and correct it. Where Redlyne has no patch, VS Code copies a ready request that you can paste into the assistant that you use.",
+  },
+  {
     title: "Privacy by design",
     description:
       "Runs entirely on your machine. No code, no telemetry, no metadata is ever sent to a remote server. What you write stays with you.",

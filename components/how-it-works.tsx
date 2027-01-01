@@ -11,7 +11,7 @@ const steps = [
   },
   {
     title: "Accept the patch",
-    text: "Select the lines and run the analysis. Where Redlyne has a replacement, it asks before it changes your file. Look at the change, and undo it if it isn't what you want.",
+    text: "Select the lines and run the analysis. Where Redlyne has a replacement, it asks before it changes your file. Look at the change, and undo it if it isn't what you want. Where it has none, the light bulb copies a request for your AI assistant.",
   },
 ]
 
@@ -58,6 +58,14 @@ export function HowItWorks() {
             Then <Code>redlyne app.py</Code> checks a file, and{" "}
             <Code>redlyne --changed</Code> only what is new since your last
             commit.
+          </p>
+          <h3 className="mt-6 text-lg font-semibold text-foreground">
+            For Claude Code
+          </h3>
+          <CopyCommand command="claude mcp add redlyne -- redlyne --mcp" />
+          <p className="mt-3 leading-relaxed text-muted-foreground">
+            After <Code>pip install redlyne</Code>. Claude Code can then check
+            the code that it writes.
           </p>
           <h3 className="mt-6 text-lg font-semibold text-foreground">
             What it needs
