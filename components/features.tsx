@@ -1,4 +1,4 @@
-import { alerts, owaspCategories, rules, weaknesses } from "@/lib/figures"
+import { alerts, owaspCategories, pieces, rules, weaknesses } from "@/lib/figures"
 import { GITHUB_URL } from "@/lib/links"
 
 const features = [
@@ -13,17 +13,31 @@ const features = [
   },
   {
     title: "Reads incomplete code",
-    description:
-      "Assistants give you pieces of programs. Redlyne also checks a snippet that Python can't parse, because it is cut in the middle or was copied with something else around it.",
+    description: `Assistants give you pieces of programs. Redlyne also checks a snippet that Python can't parse, because it is cut in the middle or was copied with something else around it. We cut ${pieces.programs} programs: ${pieces.noImports}% of the alerts are still there without the imports, and ${pieces.onlyFunction}% with only the function.`,
   },
   {
     title: "Quiet on correct code",
     description: `Values that were checked, escaped, quoted, or given to a query as its parameters aren't reported. On ${alerts.libraries} well-known Python libraries it gives ${alerts.rate} alerts for 1,000 lines.`,
   },
   {
+    title: "Only what is new",
+    description:
+      "When you open or save a file, only the lines that have changed since the last commit are marked. What was there before doesn't get in your way, unless the change makes it unsafe. You can turn it off.",
+  },
+  {
     title: "One-click remediation",
     description:
       "Right-click any Python selection in your editor. Redlyne flags the vulnerabilities and, where it can, proposes a patched version you can apply with a single confirmation.",
+  },
+  {
+    title: "Also in the terminal",
+    description:
+      "The same rules, as a command: for a piece of code that you paste, a file, or what has changed in Git. It can stop a commit that adds a problem, and it gives its results as JSON to scripts and coding agents.",
+  },
+  {
+    title: "For your AI assistant, too",
+    description:
+      "Through the Model Context Protocol (MCP), a coding assistant can check what it has just written and correct it. Where Redlyne has no patch, VS Code copies a ready request that you can paste into the assistant that you use.",
   },
   {
     title: "Privacy by design",

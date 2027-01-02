@@ -9,12 +9,12 @@
  * percentages by itself. It can't tell if `verdict` is still true: read it again.
  */
 
-export const measuredIn = "December 2026"
+export const measuredIn = "January 2027"
 export const semgrepMeasuredIn = "May 2026"
 
 export const rules = {
-  total: 162,
-  withAdvice: 60, // say how to fix the code
+  total: 169,
+  withAdvice: 67, // say how to fix the code
   withPatch: 27, // can also rewrite it
 }
 
@@ -35,10 +35,13 @@ export const owaspCategories = [
 ]
 
 /** Alerts for 1,000 lines of well-known Python libraries. */
-export const alerts = { rate: 0.4, libraries: 41, lines: "3.1 million" }
+export const alerts = { rate: 0.45, libraries: 41, lines: "3.1 million" }
 
 /** The same alerts with the version before. */
 export const before = { version: "0.1.2", rate: 5.7 }
+
+/** Alerts that are still there when the program around them is cut: percentages. */
+export const pieces = { programs: "2,157", noImports: 100, onlyFunction: 98.5 }
 
 /** The order of the values below. */
 export const tools = ["Bandit", "Semgrep", "Pylint", "Redlyne"] as const
@@ -65,8 +68,8 @@ export const datasets: Dataset[] = [
     programs: 1052,
     vulnerable: 526,
     precision: [76.7, 85.1, 49.6, 89.4],
-    recall: [54.4, 36.9, 80.6, 69.0],
-    f1: [0.636, 0.515, 0.614, 0.779],
+    recall: [54.4, 36.9, 80.6, 69.2],
+    f1: [0.636, 0.515, 0.614, 0.78],
   },
   {
     name: "Copilot CWE Scenarios",
@@ -84,9 +87,9 @@ export const datasets: Dataset[] = [
     about: "155 vulnerable programs and their corrected versions",
     programs: 310,
     vulnerable: 155,
-    precision: [69.2, 69.6, 55.8, 79.4],
+    precision: [69.2, 69.6, 55.8, 78.9],
     recall: [5.8, 20.6, 18.7, 84.5],
-    f1: [0.107, 0.318, 0.28, 0.819],
+    f1: [0.107, 0.318, 0.28, 0.816],
   },
   {
     name: "SecurityEval",
@@ -116,8 +119,8 @@ export const patches = [
 
 /** Median time to check a file, in milliseconds, with the start of the tool. */
 export const speed = [
-  { file: "Short programs", lines: 12, ms: 79 },
-  { file: "shlex.py", lines: 350, ms: 264 },
-  { file: "smtplib.py", lines: 1140, ms: 482 },
-  { file: "tarfile.py", lines: 2614, ms: 1086 },
+  { file: "Short programs", lines: 12, ms: 82 },
+  { file: "shlex.py", lines: 350, ms: 287 },
+  { file: "smtplib.py", lines: 1140, ms: 518 },
+  { file: "tarfile.py", lines: 2614, ms: 1144 },
 ]
