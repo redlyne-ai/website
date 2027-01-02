@@ -10,7 +10,7 @@ const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jet
 export const metadata: Metadata = {
   title: 'Redlyne — Security for AI-generated code',
   description:
-    'Redlyne is a VS Code extension that detects vulnerabilities in AI-generated Python code and proposes one-click patches. Built for AI. Runs without AI.',
+    'Redlyne finds vulnerabilities in AI-generated Python code and says how to fix them: in VS Code, with Claude Code or in the terminal. Built for AI. Runs without AI.',
   metadataBase: new URL('https://redlyne.io'),
   icons: {
     icon: '/redlyne-icon.png',

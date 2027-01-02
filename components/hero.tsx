@@ -1,8 +1,13 @@
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { EditorDemo } from "@/components/editor-demo"
-import { GITHUB_URL, MARKETPLACE_URL } from "@/lib/links"
-import { ArrowRight, Github } from "lucide-react"
+import { MARKETPLACE_URL } from "@/lib/links"
+import { ArrowDown, ArrowRight } from "lucide-react"
+
+const otherWays = [
+  { href: "#claude-code", name: "Claude Code" },
+  { href: "#terminal", name: "Terminal (pip)" },
+]
 
 const tags = [
   "Deterministic engine",
@@ -31,36 +36,40 @@ export function Hero() {
 
           {/* Subheading */}
           <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-            Redlyne is a VS Code extension that detects vulnerabilities in
-            AI-generated Python code and proposes one-click patches.
-            Powered by a deterministic rule engine built on published
-            security research — no LLM, no hallucinations, every flag is
-            reproducible.
+            Redlyne finds vulnerabilities in AI-generated Python code and helps
+            you fix them. Use it in VS Code, with one-click patches, let Claude
+            Code check what it writes, or run it in the terminal. Powered by a
+            deterministic rule engine built on published security research — no
+            LLM, no hallucinations, every flag is reproducible.
           </p>
 
           {/* CTA */}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <p className="mt-8 font-semibold text-foreground">Get Redlyne for</p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button size="lg" asChild>
               <Link
                 href={MARKETPLACE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Install for VS Code
+                VS Code
                 <ArrowRight />
               </Link>
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-white/20 bg-transparent hover:bg-secondary"
-              asChild
-            >
-              <Link href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                <Github />
-                View on GitHub
-              </Link>
-            </Button>
+            {otherWays.map(({ href, name }) => (
+              <Button
+                key={href}
+                size="lg"
+                variant="outline"
+                className="border-white/20 bg-transparent hover:bg-secondary"
+                asChild
+              >
+                <a href={href}>
+                  {name}
+                  <ArrowDown />
+                </a>
+              </Button>
+            ))}
           </div>
 
           {/* Tags */}
