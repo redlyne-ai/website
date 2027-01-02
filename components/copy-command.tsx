@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { Check, Copy } from "lucide-react"
 
 /** A command, with a button that copies it. */
@@ -20,7 +20,13 @@ export function CopyCommand({ command }: { command: string }) {
   return (
     <div className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-background p-3">
       <code className="min-w-0 flex-1 self-center break-words font-mono text-[13px] leading-relaxed text-foreground">
-        {command}
+        {/* A line ends only at a space, not inside --mcp */}
+        {command.split(" ").map((word, i) => (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className="whitespace-nowrap">{word}</span>
+          </Fragment>
+        ))}
       </code>
       <button
         type="button"
